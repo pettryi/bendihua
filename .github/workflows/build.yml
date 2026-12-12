@@ -86,39 +86,47 @@ jobs:
         env:
           GITHUB_PAGES_URL: ${{ steps.base.outputs.base }}
 
+      # 方案5.2 自包含结构：生成 depot/vod/vod-all/live，全部用本仓库绝对直链。
+      # 脚本从 GITHUB_REPOSITORY/REF_NAME 自动取仓库与 main 分支，无需手改；
+      # 内容不变时沿用旧时间戳，保证幂等（不会每次都产生 diff）。
+      - name: 生成本地化自包含结构
+        run: node scripts/gen-localized.mjs
+
       # 测活报告 + TLS 审计 + 衰减/熔断/成人站统计写进 Actions 摘要，不用翻日志
       - name: 输出测活摘要
         if: always()
         run: node scripts/summary.mjs dist >> "$GITHUB_STEP_SUMMARY" || echo "::warning::摘要生成失败，不影响产物"
 
-      - name: 提交状态账本
+      - name: 提交状态账本与本地化配置
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 源健康账本 + 站点三态/衰减账本（.cache/site-state.json）+ 熔断基线
-          # （.cache/status-previous.json）一起提交，让下一次构建能继承「连续不达标天数」
-          git add -A .cache
-          echo "### 账本变更" >> "$GITHUB_STEP_SUMMARY"
+          # （.cache/status-previous.json）一起提交，让下一次构建能继承「连续不达标天数」；
+          # 方案5.2 的 site/ 配置（depot/vod/vod-all/live.txt）也随构建提交回 main，
+          # 因为订阅 URL 指向 main 分支的 site/ 目录。脚本幂等，内容不变时无 diff。
+          git add -A .cache site
+          echo "### 账本与本地化配置变更" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          git status --short .cache >> "$GITHUB_STEP_SUMMARY" || true
+          git status --short .cache site >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if git diff --staged --quiet; then
-            echo "账本无变化，跳过提交"
+            echo "账本与本地化配置无变化，跳过提交"
             exit 0
           fi
-          git commit -m "chore: 自动更新源健康与站点状态账本 [skip ci]"
-          # 账本提交是尽力而为：远端可能刚被别的提交推进，重试几次；失败也不阻塞产物发布
+          git commit -m "chore: 自动更新账本与本地化配置 [skip ci]"
+          # 提交是尽力而为：远端可能刚被别的提交推进，重试几次；失败也不阻塞产物发布
           for i in 1 2 3 4 5; do
             git fetch origin "${GITHUB_REF_NAME}" || true
             git rebase --autostash "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              echo "账本已推送"
+              echo "账本与本地化配置已推送"
               exit 0
             fi
             sleep 5
           done
-          echo "::warning::账本推送失败，已跳过（不影响产物）"
+          echo "::warning::账本/本地化配置推送失败，已跳过（不影响产物）"
 
       # 兜底发布：把 dist 推到 gh-pages 分支，无需开启 Pages 就能用 raw 地址订阅
       # https://raw.githubusercontent.com/<owner>/<repo>/gh-pages/multi.json

@@ -1,0 +1,14 @@
+{
+  "urls": [
+    {
+      "name": "主用单仓(本地化)",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod.json"
+    },
+    {
+      "name": "全量单仓(备用)",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod-all.json"
+    }
+  ],
+  "_generated": "2026-12-12T08:33:03.128Z",
+  "_note": "影视仓填本文件的 url 即可切换仓；子节点均为单仓、不套娃。"
+}
