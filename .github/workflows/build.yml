@@ -92,6 +92,13 @@ jobs:
       - name: 生成本地化自包含结构
         run: node scripts/gen-localized.mjs
 
+      # 成人仓外链 jar 探活：只告警不产物。失效项若新增，人工核对后更新
+      # site/real/jar-fallback/map.json 并重跑 gen-fallback（兜底是确定性映射，不靠瞬时探测）
+      - name: 成人仓外链 jar 探活（告警）
+        continue-on-error: true
+        run: |
+          node scripts/probe-jar-health.mjs || echo "::warning::jar 探活失败，不影响产物"
+
       # 测活报告 + TLS 审计 + 衰减/熔断/成人站统计写进 Actions 摘要，不用翻日志
       - name: 输出测活摘要
         if: always()
