@@ -134,10 +134,25 @@ function buildChannel(ch) {
 
 const built = channels.map(buildChannel);
 const allFiles = built.flatMap((b) => b.files);
+
+// depot 合并：本脚本只负责占位示例（vod*.json）入口；真实源入口与成人仓兜底入口
+// 由 gen-real.mjs / gen-fallback.mjs 维护。若直接覆盖，会把它们清空（历史 bug）。
+// 因此读取已有 depot，保留其中「非占位」的 url，与本脚本的占位入口合并去重。
+const depotPath = join(SITE, 'depot.json');
+let existingUrls = [];
+if (existsSync(depotPath)) {
+  try {
+    const prev = JSON.parse(readFileSync(depotPath, 'utf8'));
+    // 保留指向 site/real/ 的真实入口（含 adult-extjar-safe），丢弃旧的占位入口
+    existingUrls = (prev.urls || []).filter((u) => u.url && u.url.includes('/site/real/'));
+  } catch { /* 坏文件按空处理 */ }
+}
+const freshUrls = built.flatMap((b) => b.depotEntries);
+const seenUrls = new Set(freshUrls.map((u) => u.url));
 const depot = {
-  urls: built.flatMap((b) => b.depotEntries),
+  urls: [...freshUrls, ...existingUrls.filter((u) => !seenUrls.has(u.url))],
   _generated: built[0].vod._generated,
-  _note: '影视仓填本文件的 url 即可切换仓；子节点均为单仓、不套娃。代理通道国内可达优先，raw 直连无第三方依赖，二者互为备份。',
+  _note: '影视仓填本文件的 url 即可切换仓；子节点均为单仓、不套娃。含占位结构 + 真实源 + 成人仓兜底入口。代理通道国内可达优先，raw 直连无第三方依赖，二者互为备份。',
 };
 
 // —— 落盘前自检 ——

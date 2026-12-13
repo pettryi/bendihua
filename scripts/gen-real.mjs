@@ -207,6 +207,11 @@ for (const ch of channels) {
     urls.push({ name, url: abs(`${ch.id}/${m.base}`, ch.id) });
   }
 }
+// 兜底入口：safe 文件由 gen-fallback.mjs 生成，存在时纳入 depot（顺序无关）
+const safePath = join(REAL, 'proxy/adult-extjar-safe.json');
+if (existsSync(safePath)) {
+  urls.push({ name: '成人仓(代理·兜底jar)', url: abs('proxy/adult-extjar-safe.json', 'proxy') });
+}
 const depotPath = join(SITE, 'depot.json');
 const stripStamp = (o) => JSON.stringify(o, (k, v) => (k === '_generated' ? undefined : v));
 const depotBase = {

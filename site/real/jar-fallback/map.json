@@ -1,0 +1,54 @@
+{
+  "_note": "外链 jar 兜底映射表。key 为失效的原始 URL（不含 ;md5;），value 为本仓本地镜像。由 scripts/gen-fallback.mjs 读取，生成 adult-extjar-safe.json。人工审核维护，不依赖瞬时探测结果。",
+  "_probe": "探测脚本：node scripts/probe-jar-health.mjs；报告：.cache/jar-health.json（仅告警，不自动改映射）。",
+  "_generated": "2026-12-13",
+  "entries": [
+    {
+      "original": "https://raw.githubusercontent.com/Dong-learn9/TVBox-zyjk/main/JAR/Yoursmile.jar",
+      "reason": "源仓库 master/main 已删除该文件（404）；2023 历史提交仍可取出同源包",
+      "replacement": {
+        "file": "jar-fallback/Yoursmile-6a090957.jar",
+        "md5": "6a090957ba13e25ac84c8ab6a87f6f22",
+        "origin": "Dong-learn9/TVBox-zyjk@189c9366（同源历史版，2023-04-22）",
+        "note": "18av[DRPY18] 站点 js 未调用 csp_ 类，jar 为可选引擎包；同源历史版足以承载"
+      }
+    },
+    {
+      "original": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JAR/Yoursmile2.jar",
+      "reason": "raw.iqiq.io 域名解析失败，GitHub 同源仓库亦无此文件（全失效）",
+      "replacement": {
+        "file": "jar-fallback/Yoursmile-69dadb9a.jar",
+        "md5": "69dadb9a99a618ea9e2f4e2b92968e41",
+        "origin": "xhztv.top/xhz/Yoursmile.jar（本地镜像，覆盖 21 站点，通用性更强）",
+        "note": "与 Yoursmile.jar 为同类 DRPY 引擎包；站点2 的 api/ext 也失效，整站改用站点1 的本地等价资源"
+      }
+    }
+  ],
+  "siteOverrides": [
+    {
+      "_note": "站点级兜底：api/ext 也随源站失效的整站，整体改指站点1 的本地等价资源（同为 18av 规则）",
+      "keys": ["drpy_js_18av_2"],
+      "patch": {
+        "api": "adult-assets/8c030f6aa4e0.js",
+        "ext": "adult-assets/55e3c4cae193.js"
+      }
+    }
+  ],
+  "knownUnresolved": [
+    {
+      "key": "csp_xBPQ_新香蕉麻豆女优",
+      "field": "ext",
+      "url": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/xBPQ/新香蕉麻豆女优.json",
+      "status": "失效（iqiq.io 域名不通，GitHub/jsdelivr/gh-proxy 均无同源文件）",
+      "action": "keep",
+      "reason": "规则文件无法找回，adult-assets 无等价副本；保守保留原链，待人工确认替代规则后再加映射",
+      "impact": "仅此 1 个 xBPQ 站点可能加载失败；其 jar（HeChengChaXiu）仍可达"
+    }
+  ],
+  "policy": {
+    "unmappedFailed": "keep",
+    "unmappedFailedNote": "探测发现的新失效 jar 若未在映射表中，默认保留原链（人工确认后再加映射），避免误替换",
+    "keepReachable": true,
+    "keepReachableNote": "可达的外链 jar 保持原始外链不变（尊重「外链 jar 变体」语义）"
+  }
+}

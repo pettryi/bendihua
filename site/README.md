@@ -5,19 +5,23 @@
 > 来源：`site/real/` 由 `pettryi/yingshicang@gh-pages` 的真实订阅产物转写而来（`scripts/gen-real.mjs`），按方案 5.2 规则本地化。含 12 个常规源 + **成人仓**（`adult.json` / `adult-mirror.json`，各 130 站点），成人仓资源独立放在 `adult-assets/` 与 `jar/`。
 >
 > 成人仓另提供 **外链 jar 变体**（`proxy/adult-extjar.json` / `adult-mirror-extjar.json`）：站点接口仍全带代理前缀，但所有 jar 全部用回源仓库原始外部链接（既不加代理、也不换本仓托管）。与标准版并存，不覆盖。
+>
+> 外链变体再派生 **兜底版**（`proxy/adult-extjar-safe.json`）：用确定性映射表把已知失效的外链 jar 换成本仓镜像；映射与策略见 `real/jar-fallback/map.json`，详见「三·8」。
 
 ## 一、目录结构
 
 ```
 site/
-├── depot.json              # ★ 多仓入口（影视仓填这个），30 项 = 14 源 × 2 通道 + 2 个外链 jar 变体
+├── depot.json              # ★ 多仓入口（影视仓填这个），35 项 = 4 占位 + 30 真实 + 1 兜底
 ├── real/                   # 真实订阅区（转写产物）
 │   ├── proxy/              # 代理通道单仓（gh-proxy 前缀）
 │   │   ├── all.json        #   全部合集（3866 站点 / 172 直播 / 258 解析）
 │   │   ├── live.json       #   直播专区
 │   │   ├── <分仓>.json     #   肥猫/王二小/老刘备/小马/4K小盒子/… 共 12 个
 │   │   ├── adult*.json     #   成人仓 + 镜像（各 130 站点，jar 本仓托管）
-│   │   └── adult*-extjar.json # 成人仓外链 jar 变体（jar 用回原始外链）
+│   │   ├── adult*-extjar.json # 成人仓外链 jar 变体（jar 用回原始外链）
+│   │   └── adult-extjar-safe.json # 兜底版（失效 jar 换本仓镜像，见 jar-fallback/）
+│   ├── jar-fallback/       # 兜底镜像 jar + 映射表 map.json
 │   ├── raw/                # 直连通道单仓（raw 原链，内容与 proxy 版仅 URL 前缀不同）
 │   ├── assets/             # 2013 个配套 js/json（爬虫规则），两通道共用同一份
 │   ├── adult-assets/       # 93 个成人仓爬虫规则（独立前缀）
@@ -38,9 +42,9 @@ site/
 | **代理通道（国内可达优先，推荐）** | `https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/depot.json` |
 | **直连通道（无第三方依赖）** | `https://raw.githubusercontent.com/pettryi/bendihua/main/site/depot.json` |
 
-填任意一个 depot，客户端都会看到全部 30 个入口（14 源 × 代理/直连 + 2 个外链 jar 变体，含成人仓及其镜像）。单仓直链形如：
+填任意一个 depot，客户端都会看到全部 35 个入口（4 占位 + 30 真实 + 1 兜底）。单仓直链形如：
 `.../site/real/proxy/all.json`、`.../site/real/raw/adult.json`。
-外链 jar 变体直链形如：`.../site/real/proxy/adult-extjar.json`。
+外链 jar 变体直链形如：`.../site/real/proxy/adult-extjar.json`；兜底版：`.../site/real/proxy/adult-extjar-safe.json`。
 
 > ⚠️ depot 内含成人入口。若设备是儿童/公共场景使用，可改用只含常规源的旧版 depot（提交前版本），或手动删除成人项。
 
@@ -53,6 +57,27 @@ site/
 5. **去重**：原 multi.json 的「全部合集」与其「加速版」指向同一 all.json，只保留一项。
 6. **双通道自洽**：proxy/raw 两套单仓内容仅 URL 前缀不同，assets/adult-assets/jar 物理文件共用一份。
 7. **外链 jar 变体**：`adult*-extjar.json` 由成人仓 proxy 版再派生，仅把 `sites[].jar` 全部还原为源仓库原始链接（不加代理、不本地化），其余字段（api/ext/spider/logo/wallpaper）保持代理前缀不变。脚本自检：jar 逐条与源一致、接口 http 全带代理。
+8. **外链 jar 兜底**：见下方专章。
+
+### 三·8 外链 jar 源站失效兜底方案
+
+**问题**：静态订阅无法在客户端运行时降级；外链 jar 变体的 12 个外链里，`raw.iqiq.io` 域名不通、`Dong-learn9/TVBox-zyjk` 的 Yoursmile.jar 已删（404），共 2 个失效。
+
+**设计**：兜底在生成阶段完成，分三层，探测与决策解耦：
+
+| 层 | 脚本/文件 | 职责 |
+|---|---|---|
+| 探测（告警用） | `scripts/probe-jar-health.mjs` → `.cache/jar-health.json` | 定期 Range GET 判活（206/200=可达），直连→gh-proxy→域名翻译互切。**只告警，不参与兜底决策**——Pages 偶发 403/限流会误伤 |
+| 映射（确定性） | `site/real/jar-fallback/map.json` | 人工审核的「失效 URL → 本仓镜像（带 md5）」表；含站点级 api/ext 补丁与已知未决项 |
+| 生成 | `scripts/gen-fallback.mjs` → `adult-extjar-safe.json` | 读 extjar 版 + 映射表，命中项换本仓镜像、可达外链保持不变，并入 depot |
+
+**当前兜底内容**：
+- `drpy_js_18av`：jar → 本仓 `Yoursmile-6a090957.jar`（同源历史版，带 md5 pin）
+- `drpy_js_18av_2`：jar → 本仓 `Yoursmile-69dadb9a.jar`；api/ext → 站点1 的本地等价资源（其原 api/ext 也在失效域名上）
+- 其余 10 个可达外链 jar 保持原始链接；119 条 jar 原样保留
+- 已知未决：`csp_xBPQ_新香蕉麻豆女优` 的 ext 在失效域名且无法找回同源，保守保留（见 map.json `knownUnresolved`）
+
+**维护**：新增失效源时，先跑探测确认，再把映射写进 `map.json` 并重跑 `gen-fallback.mjs`。兜底脚本自检：失效 URL 必须消失、至少一项被替换、jar 均为合法 URL。
 
 ## 四、更新流程
 
@@ -78,7 +103,7 @@ git add site/ && git commit -m "chore(real): refresh transcribed subscriptions" 
 
 ## 五、自检清单
 
-- [ ] `depot.json` 28 项全部指向本仓、子节点均为单仓（无 `urls` 套娃）
+- [ ] `depot.json` 35 项（4 占位 + 30 真实 + 1 兜底）全部指向本仓、子节点均为单仓（无 `urls` 套娃）
 - [ ] `site/real/proxy/` 与 `site/real/raw/` 各 14 个单仓（含 adult / adult-mirror），JSON 严格合法
 - [ ] 单仓内无 `yingshicang/` 残留；assets / adult-assets / jar 引用零缺失
 - [ ] `site/real/assets/` 2013、`adult-assets/` 93、`jar/` 10 个文件齐全
