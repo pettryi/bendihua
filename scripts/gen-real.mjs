@@ -113,7 +113,30 @@ for (const [srcName, dstName] of [['adult-assets', 'adult-assets'], ['jar', 'jar
   }
 }
 
+// 代理通道：给成人仓「站点接口」里未走代理的外部 URL 加 gh-proxy 前缀。
+// 只处理 sites[].api/ext/jar 与全局 spider/logo/wallpaper：
+//   - 爬虫类名（csp_xxx，非 http URL）跳过——加代理会破坏类名解析
+//   - 已走代理的（含 gh-proxy.com）跳过，避免重复前缀
+//   - lives/parses 不处理——带参接口与 m3u8 分片经通用代理易失效
+//   - ;md5; 针脚保留在 URL 之后
+function proxifyAdult(obj, prefix) {
+  let added = 0;
+  const proxify = (u) => {
+    if (typeof u !== 'string' || !/^https?:\/\//.test(u) || u.includes('gh-proxy.com/')) return u;
+    const m = u.match(/^(https?:\/\/[^;]+)(;.*)?$/);
+    if (!m) return u;
+    added++;
+    return prefix + m[1] + (m[2] || '');
+  };
+  for (const s of obj.sites || []) {
+    for (const k of ['api', 'ext', 'jar']) if (s[k]) s[k] = proxify(s[k]);
+  }
+  for (const k of ['spider', 'logo', 'wallpaper']) if (obj[k]) obj[k] = proxify(obj[k]);
+  return { obj, added };
+}
+
 let rewrittenTotal = 0;
+let proxyAddedTotal = 0;
 const generated = [];
 
 for (const ch of channels) {
@@ -137,6 +160,13 @@ for (const ch of channels) {
       .split(OLD_ADULT_ASSETS).join(`${abs('adult-assets', ch.id)}/`)
       .split(OLD_JAR).join(`${abs('jar', ch.id)}/`);
     rewrittenTotal += hits;
+    // 代理通道：给站点接口的外部 URL 加代理前缀（类名/直播/解析不动）
+    if (ch.id === 'proxy') {
+      const parsed = JSON.parse(text);
+      const { obj, added } = proxifyAdult(parsed, PROXY);
+      proxyAddedTotal += added;
+      text = JSON.stringify(obj, null, 2);
+    }
     JSON.parse(text);
     writeIfChanged(join(dir, m.base), text + '\n');
     generated.push({ ch: ch.id, file: m.base, hits });
@@ -194,5 +224,6 @@ for (const u of urls) {
 }
 
 console.log(`转写完成：${mapped.length} 入口 × 2 通道，重写 assets 引用 ${rewrittenTotal} 处`);
+console.log(`代理通道成人仓新增外部 URL 代理前缀 ${proxyAddedTotal} 处`);
 console.log(`depot 入口总数：${urls.length}`);
 console.log(`产物目录：site/real/{proxy,raw}/ + site/real/assets/ + site/depot.json`);

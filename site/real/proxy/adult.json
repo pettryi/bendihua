@@ -209,7 +209,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "api": "https://raw.githubusercontent.com/cluntop/tvbox/main/py/18.py",
+      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/cluntop/tvbox/main/py/18.py",
       "order_num": 5,
       "ext": "",
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/jar/pg-6521c398.jar;md5;6521c39896e592d7c96c65b620e6cf1f"
@@ -223,7 +223,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,
-      "ext": "https://raw.githubusercontent.com/cluntop/tvbox/main/json/pornhub.json",
+      "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/cluntop/tvbox/main/json/pornhub.json",
       "style": {
         "type": "rect",
         "ratio": 1.6,
@@ -234,7 +234,7 @@
       "key": "pornhub",
       "name": "py_Phb",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/fish2018/lib/main/py/py_Phb.py",
+      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/fish2018/lib/main/py/py_Phb.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,
@@ -246,7 +246,7 @@
       "key": "麻豆视频",
       "name": "麻豆 | 采集",
       "type": 1,
-      "api": "https://91md.me/api.php/provide/vod/",
+      "api": "https://gh-proxy.com/https://91md.me/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -408,7 +408,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "api": "https://raw.githubusercontent.com/yigedashu/xwck/refs/heads/main/lib/apiv1691Xhamster.py",
+      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/yigedashu/xwck/refs/heads/main/lib/apiv1691Xhamster.py",
       "order_num": 5,
       "ext": "",
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/jar/xyq-27b0e698.jar;md5;27b0e69886f0026e75b692798d467b96"
@@ -417,7 +417,7 @@
       "key": "py_MrJav",
       "name": "MRJav",
       "type": 4,
-      "api": "https://py.doube.eu.org/spider?site=MrJav",
+      "api": "https://gh-proxy.com/https://py.doube.eu.org/spider?site=MrJav",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 0,
@@ -431,7 +431,7 @@
       "key": "py_Miss",
       "name": "MissAV",
       "type": 4,
-      "api": "https://py.doube.eu.org/spider?site=Miss",
+      "api": "https://gh-proxy.com/https://py.doube.eu.org/spider?site=Miss",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 0,
@@ -441,7 +441,7 @@
       "key": "BadNews",
       "name": "BadNews🔞",
       "type": 4,
-      "api": "https://py.doube.eu.org/spider?site=BadNews",
+      "api": "https://gh-proxy.com/https://py.doube.eu.org/spider?site=BadNews",
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 0,
@@ -1567,7 +1567,7 @@
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 0,
-      "ext": "https://raw.githubusercontent.com/yigedashu/xwck/refs/heads/main/lib/pornlulu.json",
+      "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/yigedashu/xwck/refs/heads/main/lib/pornlulu.json",
       "style": {
         "type": "rect",
         "ratio": 1.6
@@ -1593,7 +1593,7 @@
       "key": "api.sexnguon.com",
       "name": "🔞Sexnguon",
       "type": 1,
-      "api": "http://api.sexnguon.com/api.php/provide/vod/",
+      "api": "https://gh-proxy.com/http://api.sexnguon.com/api.php/provide/vod/",
       "searchable": 1,
       "recordable": 0,
       "style": {
@@ -1678,7 +1678,7 @@
       "key": "hav6.beauty",
       "name": "🔞黄AV",
       "type": 0,
-      "api": "https://www.pgxdy.com/api/xml.php",
+      "api": "https://gh-proxy.com/https://www.pgxdy.com/api/xml.php",
       "searchable": 1,
       "recordable": 0,
       "style": {
@@ -1898,7 +1898,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/adult-assets/55e3c4cae193.js",
-      "jar": "https://raw.githubusercontent.com/Dong-learn9/TVBox-zyjk/main/JAR/Yoursmile.jar"
+      "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/Dong-learn9/TVBox-zyjk/main/JAR/Yoursmile.jar"
     },
     {
       "key": "csp_XYQHiker_18AV",
@@ -1937,14 +1937,14 @@
       "key": "JAV名优",
       "name": "JAV名优",
       "type": 0,
-      "api": "http://mygzycj.com/api.php?ac=list",
+      "api": "https://gh-proxy.com/http://mygzycj.com/api.php?ac=list",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
       "name": "91麻豆",
-      "api": "https://91md.me/api.php/provide/vod/at/xml/",
+      "api": "https://gh-proxy.com/https://91md.me/api.php/provide/vod/at/xml/",
       "group": "18+",
       "status": true,
       "type": 0,
@@ -1966,30 +1966,30 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/xBPQ/新香蕉麻豆女优.json",
+      "ext": "https://gh-proxy.com/https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/xBPQ/新香蕉麻豆女优.json",
       "jar": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/jar/HeChengChaXiu-6fb0aaec-6fb0aaec.jar;md5;6fb0aaec35994b1978b5f33646b344dd"
     },
     {
       "key": "drpy_js_18av_2",
       "name": "18av[DRPY18]",
       "type": 3,
-      "api": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JS/lib/drpy.min.js",
-      "ext": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JS/js/18av.js",
-      "jar": "https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JAR/Yoursmile2.jar"
+      "api": "https://gh-proxy.com/https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JS/lib/drpy.min.js",
+      "ext": "https://gh-proxy.com/https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JS/js/18av.js",
+      "jar": "https://gh-proxy.com/https://raw.iqiq.io/zhanghong1983/TVBOXZY/main/JAR/Yoursmile2.jar"
     },
     {
       "key": "91麻豆",
       "name": "91麻豆",
       "type": 1,
-      "api": "https://91md.me/api.php/provide/vod/",
+      "api": "https://gh-proxy.com/https://91md.me/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     }
   ],
-  "spider": "https://img2.gelonghui.com/library/3f9b9-de4a5d2c-7fea-4d70-8a85-79be6c379621.png;md5;3f9b9cac793a3e9b818131c8a7208800",
-  "logo": "http://w.junce.dpdns.org/fm.gif",
-  "wallpaper": "https://深色壁纸.xxooo.cf/",
+  "spider": "https://gh-proxy.com/https://img2.gelonghui.com/library/3f9b9-de4a5d2c-7fea-4d70-8a85-79be6c379621.png;md5;3f9b9cac793a3e9b818131c8a7208800",
+  "logo": "https://gh-proxy.com/http://w.junce.dpdns.org/fm.gif",
+  "wallpaper": "https://gh-proxy.com/https://深色壁纸.xxooo.cf/",
   "lives": [
     {
       "name": "Gather「果」",
@@ -9087,4 +9087,3 @@
   "warningText": "jar 与 ext 配套资源均由本仓库托管（同一 host）；若上游站点本身失效仍会打不开",
   "name": "成人专区"
 }
-
