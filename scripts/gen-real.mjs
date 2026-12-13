@@ -119,7 +119,7 @@ for (const [srcName, dstName] of [['adult-assets', 'adult-assets'], ['jar', 'jar
 //   - 已走代理的（含 gh-proxy.com）跳过，避免重复前缀
 //   - lives/parses 不处理——带参接口与 m3u8 分片经通用代理易失效
 //   - ;md5; 针脚保留在 URL 之后
-function proxifyAdult(obj, prefix) {
+function proxifyAdult(obj, prefix, { skipJar = false } = {}) {
   let added = 0;
   const proxify = (u) => {
     if (typeof u !== 'string' || !/^https?:\/\//.test(u) || u.includes('gh-proxy.com/')) return u;
@@ -129,7 +129,7 @@ function proxifyAdult(obj, prefix) {
     return prefix + m[1] + (m[2] || '');
   };
   for (const s of obj.sites || []) {
-    for (const k of ['api', 'ext', 'jar']) if (s[k]) s[k] = proxify(s[k]);
+    for (const k of (skipJar ? ['api', 'ext'] : ['api', 'ext', 'jar'])) if (s[k]) s[k] = proxify(s[k]);
   }
   for (const k of ['spider', 'logo', 'wallpaper']) if (obj[k]) obj[k] = proxify(obj[k]);
   return { obj, added };
@@ -173,8 +173,32 @@ for (const ch of channels) {
   }
 }
 
+// —— 成人仓 proxy 变体：站点接口全代理，jar 全部保留源仓库原始外链 —— //
+// 需求：proxy 通道里 api/ext/spider/logo/wallpaper 全部带代理前缀，
+//       但 sites[].jar 一律用回源文件的原始外部链接（既不加代理、也不换本仓托管）。
+// 与标准 proxy 版并存，不覆盖；文件名加 -extjar 后缀。
+const extJarFiles = [];
+let extJarProxyAdded = 0;
+for (const m of adultMapped) {
+  let text = readFileSync(join(SRC, m.file), 'utf8');
+  // 只重写 adult-assets（接口配套资源），jar 前缀 OLD_JAR 故意不动 → 保留源仓库原始外链
+  text = text.split(OLD_ADULT_ASSETS).join(`${abs('adult-assets', 'proxy')}/`);
+  const parsed = JSON.parse(text);
+  const { obj, added } = proxifyAdult(parsed, PROXY, { skipJar: true });
+  extJarProxyAdded += added;
+  text = JSON.stringify(obj, null, 2);
+  const base = m.base.replace(/\.json$/, '-extjar.json');
+  writeIfChanged(join(REAL, 'proxy', base), text + '\n');
+  extJarFiles.push(base);
+}
+
 // —— depot.json：真实多仓入口，双通道，子节点全为单仓（不套娃）—— //
 const urls = [];
+// 成人仓 extjar 变体入口（只在 proxy 通道，归到成人仓原入口旁边）
+for (const base of extJarFiles) {
+  const label = base.includes('mirror') ? '成人仓(镜像)(代理·外链jar)' : '成人仓(代理·外链jar)';
+  urls.push({ name: label, url: abs(`proxy/${base}`, 'proxy') });
+}
 for (const ch of channels) {
   for (const m of [...mapped, ...adultMapped]) {
     const label = ch.id === 'proxy' ? '代理' : '直连';
@@ -212,6 +236,28 @@ function assertNoResidual(file, text) {
 }
 for (const g of generated) {
   assertNoResidual(join(REAL, g.ch, g.file), readFileSync(join(REAL, g.ch, g.file), 'utf8'));
+}
+// extjar 变体：故意保留原始 jar 外链，单独校验「接口全代理 + jar 零代理零本地化」
+for (const base of extJarFiles) {
+  const p = join(REAL, 'proxy', base);
+  const obj = JSON.parse(readFileSync(p, 'utf8'));
+  for (const s of obj.sites || []) {
+    for (const k of ['api', 'ext']) {
+      const v = s[k];
+      if (typeof v === 'string' && /^https?:\/\//.test(v) && !v.startsWith(PROXY)) {
+        throw new Error(`${base} 接口未加代理：${k}=${v}`);
+      }
+    }
+    const j = s.jar;
+    if (j && (j.startsWith(PROXY) || j.includes(`/${OWNER}/${REPO}/`))) {
+      throw new Error(`${base} jar 被代理/本地化：${j}`);
+    }
+  }
+  // jar 必须与源文件逐条一致（含 10 个 xiangguan + 2 个第三方）
+  const src = JSON.parse(readFileSync(join(SRC, base.replace('-extjar.json', '.json')), 'utf8'));
+  const srcJars = (src.sites || []).map((s) => s.jar || '');
+  const outJars = (obj.sites || []).map((s) => s.jar || '');
+  if (JSON.stringify(srcJars) !== JSON.stringify(outJars)) throw new Error(`${base} jar 与源仓库原始链接不一致`);
 }
 for (const u of urls) {
   if (!u.url.includes(`/${OWNER}/${REPO}/`)) throw new Error(`depot URL 未指向本仓：${u.url}`);

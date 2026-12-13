@@ -3,18 +3,21 @@
 本目录是一套**自包含**的 TVBox / 影视仓订阅配置：入口只有一个 URL，单仓、配套资源（assets）、直播全部放在本仓库内，用**绝对直链**互相引用。仓库推送到 GitHub 后，影视仓填一个地址即可。
 
 > 来源：`site/real/` 由 `pettryi/yingshicang@gh-pages` 的真实订阅产物转写而来（`scripts/gen-real.mjs`），按方案 5.2 规则本地化。含 12 个常规源 + **成人仓**（`adult.json` / `adult-mirror.json`，各 130 站点），成人仓资源独立放在 `adult-assets/` 与 `jar/`。
+>
+> 成人仓另提供 **外链 jar 变体**（`proxy/adult-extjar.json` / `adult-mirror-extjar.json`）：站点接口仍全带代理前缀，但所有 jar 全部用回源仓库原始外部链接（既不加代理、也不换本仓托管）。与标准版并存，不覆盖。
 
 ## 一、目录结构
 
 ```
 site/
-├── depot.json              # ★ 多仓入口（影视仓填这个），28 项 = 14 源 × 2 通道
+├── depot.json              # ★ 多仓入口（影视仓填这个），30 项 = 14 源 × 2 通道 + 2 个外链 jar 变体
 ├── real/                   # 真实订阅区（转写产物）
 │   ├── proxy/              # 代理通道单仓（gh-proxy 前缀）
 │   │   ├── all.json        #   全部合集（3866 站点 / 172 直播 / 258 解析）
 │   │   ├── live.json       #   直播专区
 │   │   ├── <分仓>.json     #   肥猫/王二小/老刘备/小马/4K小盒子/… 共 12 个
-│   │   └── adult*.json     #   成人仓 + 镜像（各 130 站点）
+│   │   ├── adult*.json     #   成人仓 + 镜像（各 130 站点，jar 本仓托管）
+│   │   └── adult*-extjar.json # 成人仓外链 jar 变体（jar 用回原始外链）
 │   ├── raw/                # 直连通道单仓（raw 原链，内容与 proxy 版仅 URL 前缀不同）
 │   ├── assets/             # 2013 个配套 js/json（爬虫规则），两通道共用同一份
 │   ├── adult-assets/       # 93 个成人仓爬虫规则（独立前缀）
@@ -35,8 +38,9 @@ site/
 | **代理通道（国内可达优先，推荐）** | `https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/depot.json` |
 | **直连通道（无第三方依赖）** | `https://raw.githubusercontent.com/pettryi/bendihua/main/site/depot.json` |
 
-填任意一个 depot，客户端都会看到全部 28 个入口（14 源 × 代理/直连，含成人仓及其镜像）。单仓直链形如：
+填任意一个 depot，客户端都会看到全部 30 个入口（14 源 × 代理/直连 + 2 个外链 jar 变体，含成人仓及其镜像）。单仓直链形如：
 `.../site/real/proxy/all.json`、`.../site/real/raw/adult.json`。
+外链 jar 变体直链形如：`.../site/real/proxy/adult-extjar.json`。
 
 > ⚠️ depot 内含成人入口。若设备是儿童/公共场景使用，可改用只含常规源的旧版 depot（提交前版本），或手动删除成人项。
 
@@ -48,6 +52,7 @@ site/
 4. **保留**：`ext.json` 内的 `./json/xxx`（采集器内部相对路径语法，含 `$$$db$$$` 等占位符），绝对化会破坏采集规则。
 5. **去重**：原 multi.json 的「全部合集」与其「加速版」指向同一 all.json，只保留一项。
 6. **双通道自洽**：proxy/raw 两套单仓内容仅 URL 前缀不同，assets/adult-assets/jar 物理文件共用一份。
+7. **外链 jar 变体**：`adult*-extjar.json` 由成人仓 proxy 版再派生，仅把 `sites[].jar` 全部还原为源仓库原始链接（不加代理、不本地化），其余字段（api/ext/spider/logo/wallpaper）保持代理前缀不变。脚本自检：jar 逐条与源一致、接口 http 全带代理。
 
 ## 四、更新流程
 
