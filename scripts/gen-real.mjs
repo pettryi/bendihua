@@ -7,7 +7,8 @@
 //   2. 保留：各站自己的外部 jar URL（59 种）、spider 图片 URL —— 不依赖 yingshicang。
 //   3. 保留：ext.json 里的 ./json/xxx（采集器内部相对路径语法，如 $$$db$$$），
 //      盲目绝对化会破坏采集规则；它不是订阅自身的资源引用。
-//   4. 不转 adult.json / adult-mirror.json —— 原 multi.json 就不含成人仓。
+//   4. 成人仓单独处理：adult.json / adult-mirror.json 引用 adult-assets/ 与 jar/
+//      两个独立前缀，映射到本仓 site/real/adult-assets/ 与 site/real/jar/。
 //
 // 用法： node scripts/gen-real.mjs [yingshicang-gh-pages目录]
 //   默认读 .tmp-yc/ycpkg（由 gh-pages tarball 解压而来）。
@@ -40,8 +41,10 @@ if (!existsSync(join(SRC, 'site'))) {
 
 // 通道：proxy（gh-proxy 前缀）与 raw（直连），各自一套自洽单仓。
 const channels = [{ id: 'proxy', useProxy: true }, { id: 'raw', useProxy: false }];
-// 旧前缀（源仓库的 assets 直链）
+// 旧前缀（源仓库的直链）：普通资源、成人仓爬虫规则、成人仓爬虫包
 const OLD_ASSETS = 'https://pettryi.github.io/yingshicang/assets/';
+const OLD_ADULT_ASSETS = 'https://pettryi.github.io/yingshicang/adult-assets/';
+const OLD_JAR = 'https://pettryi.github.io/yingshicang/jar/';
 
 // —— 源清单：按原 multi.json 顺序，映射到本地文件 —— //
 const multi = JSON.parse(readFileSync(join(SRC, 'multi.json'), 'utf8'));
@@ -67,6 +70,15 @@ for (const item of multi.urls) {
 }
 console.log(`源入口 ${mapped.length} 个：${mapped.map((m) => m.name).join(' / ')}`);
 
+// —— 成人仓：原 multi.json 不含，单独纳入（产物 adult.json / adult-mirror.json）—— //
+const adultFiles = ['adult.json', 'adult-mirror.json'].filter((n) => existsSync(join(SRC, n)));
+const adultMapped = adultFiles.map((n) => ({
+  name: n === 'adult.json' ? '成人仓' : '成人仓(镜像)',
+  file: n,
+  base: n,
+}));
+console.log(`成人仓入口 ${adultMapped.length} 个：${adultMapped.map((m) => m.name).join(' / ')}`);
+
 // —— 幂等写入 —— //
 function writeIfChanged(file, text) {
   if (existsSync(file) && readFileSync(file, 'utf8') === text) return false;
@@ -80,11 +92,25 @@ const dstAssets = join(REAL, 'assets');
 if (existsSync(srcAssets)) {
   const count = readdirSync(srcAssets).length;
   console.log(`复制 assets：${count} 个文件 → site/real/assets/`);
-  rmSync(dstAssets, { recursive: true, force: true });
+  // 直接覆盖，不用 rmSync：沙箱会把删除拦截为回收站操作，大目录易超时
   mkdirSync(REAL, { recursive: true });
-  cpSync(srcAssets, dstAssets, { recursive: true });
+  cpSync(srcAssets, dstAssets, { recursive: true, force: true });
 } else {
   console.warn('源无 assets 目录，跳过资源复制');
+}
+
+// —— 复制成人仓专属资源：adult-assets（爬虫规则）+ jar（爬虫包）—— //
+// 两通道共用同一份物理文件，按 tar 实测 93 个 adult-assets + 10 个 jar。
+for (const [srcName, dstName] of [['adult-assets', 'adult-assets'], ['jar', 'jar']]) {
+  const s = join(SRC, srcName);
+  const d = join(REAL, dstName);
+  if (existsSync(s)) {
+    const count = readdirSync(s).length;
+    console.log(`复制 ${srcName}：${count} 个文件 → site/real/${dstName}/`);
+    cpSync(s, d, { recursive: true, force: true });
+  } else {
+    console.warn(`源无 ${srcName} 目录，跳过`);
+  }
 }
 
 let rewrittenTotal = 0;
@@ -93,13 +119,24 @@ const generated = [];
 for (const ch of channels) {
   const dir = join(REAL, ch.id);
   mkdirSync(dir, { recursive: true });
+  // 普通源：重写 assets 前缀
   for (const m of mapped) {
     let text = readFileSync(join(SRC, m.file), 'utf8');
     const hits = (text.match(/pettryi\.github\.io\/yingshicang\/assets\//g) || []).length;
-    // 核心转写：旧 assets 前缀 → 本仓该通道的绝对 URL
     text = text.split(OLD_ASSETS).join(`${abs('assets', ch.id)}/`);
     rewrittenTotal += hits;
-    // 严格解析校验
+    JSON.parse(text);
+    writeIfChanged(join(dir, m.base), text + '\n');
+    generated.push({ ch: ch.id, file: m.base, hits });
+  }
+  // 成人仓：重写 adult-assets 与 jar 两个前缀
+  for (const m of adultMapped) {
+    let text = readFileSync(join(SRC, m.file), 'utf8');
+    const hits = (text.match(/pettryi\.github\.io\/yingshicang\/(?:adult-assets|jar)\//g) || []).length;
+    text = text
+      .split(OLD_ADULT_ASSETS).join(`${abs('adult-assets', ch.id)}/`)
+      .split(OLD_JAR).join(`${abs('jar', ch.id)}/`);
+    rewrittenTotal += hits;
     JSON.parse(text);
     writeIfChanged(join(dir, m.base), text + '\n');
     generated.push({ ch: ch.id, file: m.base, hits });
@@ -109,7 +146,7 @@ for (const ch of channels) {
 // —— depot.json：真实多仓入口，双通道，子节点全为单仓（不套娃）—— //
 const urls = [];
 for (const ch of channels) {
-  for (const m of mapped) {
+  for (const m of [...mapped, ...adultMapped]) {
     const label = ch.id === 'proxy' ? '代理' : '直连';
     // 同名入口加通道后缀；"全部合集"保留原名便于识别
     const name = m.name === '全部合集' ? `全部合集(${label})` : `${m.name}(${label})`;
@@ -139,6 +176,8 @@ writeIfChanged(depotPath, JSON.stringify(depot, null, 2) + '\n');
 // —— 自检 —— //
 function assertNoResidual(file, text) {
   if (text.includes('yingshicang/assets/')) throw new Error(`${file} 残留旧 assets 引用`);
+  if (text.includes('yingshicang/adult-assets/')) throw new Error(`${file} 残留旧 adult-assets 引用`);
+  if (text.includes('yingshicang/jar/')) throw new Error(`${file} 残留旧 jar 引用`);
   JSON.parse(text);
 }
 for (const g of generated) {

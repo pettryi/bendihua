@@ -49,6 +49,14 @@
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/proxy/live.json"
     },
     {
+      "name": "成人仓(代理)",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/proxy/adult.json"
+    },
+    {
+      "name": "成人仓(镜像)(代理)",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/proxy/adult-mirror.json"
+    },
+    {
       "name": "全部合集(直连)",
       "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/raw/all.json"
     },
@@ -95,9 +103,17 @@
     {
       "name": "直播(直连)",
       "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/raw/live.json"
+    },
+    {
+      "name": "成人仓(直连)",
+      "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/raw/adult.json"
+    },
+    {
+      "name": "成人仓(镜像)(直连)",
+      "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/real/raw/adult-mirror.json"
     }
   ],
   "_source": "pettryi/yingshicang@gh-pages（真实订阅产物转写，12 入口 × 2 通道）",
   "_note": "真实订阅源。代理通道国内可达优先、直连通道无第三方依赖；子节点均为单仓、不套娃。assets 已本地化，站点 jar 保持各自外部引用。",
-  "_generated": "2026-12-13T04:58:25.359Z"
+  "_generated": "2026-12-13T05:11:19.756Z"
 }
