@@ -1,14 +1,22 @@
 {
   "urls": [
     {
-      "name": "主用单仓(本地化)",
+      "name": "主用单仓(代理通道(国内优))",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod.json"
     },
     {
-      "name": "全量单仓(备用)",
+      "name": "全量单仓(代理通道(国内优))",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod-all.json"
+    },
+    {
+      "name": "主用单仓(直连通道(无第三方))",
+      "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod-raw.json"
+    },
+    {
+      "name": "全量单仓(直连通道(无第三方))",
+      "url": "https://raw.githubusercontent.com/pettryi/bendihua/main/site/vod-all-raw.json"
     }
   ],
-  "_generated": "2026-12-12T08:33:03.128Z",
-  "_note": "影视仓填本文件的 url 即可切换仓；子节点均为单仓、不套娃。"
+  "_generated": "2026-12-13T03:37:36.555Z",
+  "_note": "影视仓填本文件的 url 即可切换仓；子节点均为单仓、不套娃。代理通道国内可达优先，raw 直连无第三方依赖，二者互为备份。"
 }
